@@ -318,6 +318,161 @@ class PedidoUseCaseTest {
         verify(estoqueMock, never()).atualizarEstoque(any());
     }
 
+    @Test
+    void testeCT14_SP_Bronze_PagamentoRecusado() {
+        // CT14: Perfil Bronze (2 anos), SP. Pagamento Recusado.
+        Cliente cliente = new Cliente("Teste CT14", 2);
+        Pedido pedido = new Pedido(cliente, Arrays.asList("Livro A"), 100.00, "SP", "Sudeste");
+
+        when(pagamentoMock.processarPagamento(anyDouble())).thenReturn(false);
+
+        pedidoUseCase.processarPedido(pedido);
+
+        assertEquals("Cancelado", pedido.status);
+        verify(estoqueMock, never()).atualizarEstoque(any());
+    }
+
+    @Test
+    void testeCT15_SP_Prata_PagamentoRecusado() {
+        // CT15: Perfil Prata (4 anos), SP. Pagamento Recusado.
+        Cliente cliente = new Cliente("Teste CT15", 4);
+        Pedido pedido = new Pedido(cliente, Arrays.asList("Livro B"), 100.00, "SP", "Sudeste");
+
+        when(pagamentoMock.processarPagamento(anyDouble())).thenReturn(false);
+
+        pedidoUseCase.processarPedido(pedido);
+
+        assertEquals("Cancelado", pedido.status);
+        verify(estoqueMock, never()).atualizarEstoque(any());
+    }
+
+    @Test
+    void testeCT16_SP_Ouro_PagamentoRecusado() {
+        // CT16: Perfil Ouro (6 anos), SP. Pagamento Recusado.
+        Cliente cliente = new Cliente("Teste CT16", 6);
+        Pedido pedido = new Pedido(cliente, Arrays.asList("Livro C"), 100.00, "SP", "Sudeste");
+
+        when(pagamentoMock.processarPagamento(anyDouble())).thenReturn(false);
+
+        pedidoUseCase.processarPedido(pedido);
+
+        assertEquals("Cancelado", pedido.status);
+        verify(estoqueMock, never()).atualizarEstoque(any());
+    }
+
+    @Test
+    void testeCT17_MG_Basico_PagamentoRecusado() {
+        // CT17: Perfil Básico (0 anos), MG. Pagamento Recusado.
+        Cliente cliente = new Cliente("Teste CT17", 0);
+        Pedido pedido = new Pedido(cliente, Arrays.asList("Livro D"), 100.00, "MG", "Sudeste");
+
+        when(pagamentoMock.processarPagamento(anyDouble())).thenReturn(false);
+
+        pedidoUseCase.processarPedido(pedido);
+
+        assertEquals("Cancelado", pedido.status);
+        verify(estoqueMock, never()).atualizarEstoque(any());
+    }
+
+    @Test
+    void testeCT18_MG_Bronze_PagamentoRecusado() {
+        // CT18: Perfil Bronze (2 anos), MG. Pagamento Recusado.
+        Cliente cliente = new Cliente("Teste CT18", 2);
+        Pedido pedido = new Pedido(cliente, Arrays.asList("Livro E"), 100.00, "MG", "Sudeste");
+
+        when(pagamentoMock.processarPagamento(anyDouble())).thenReturn(false);
+
+        pedidoUseCase.processarPedido(pedido);
+
+        assertEquals("Cancelado", pedido.status);
+        verify(estoqueMock, never()).atualizarEstoque(any());
+    }
+
+    @Test
+    void testeCT19_MG_Prata_PagamentoRecusado() {
+        // CT19: Perfil Prata (4 anos), MG. Pagamento Recusado.
+        Cliente cliente = new Cliente("Teste CT19", 4);
+        Pedido pedido = new Pedido(cliente, Arrays.asList("Livro F"), 100.00, "MG", "Sudeste");
+
+        when(pagamentoMock.processarPagamento(anyDouble())).thenReturn(false);
+
+        pedidoUseCase.processarPedido(pedido);
+
+        assertEquals("Cancelado", pedido.status);
+        verify(estoqueMock, never()).atualizarEstoque(any());
+    }
+
+    @Test
+    void testeCT20_MG_Ouro_PagamentoRecusado() {
+        // CT20: Perfil Ouro (6 anos), MG. Pagamento Recusado.
+        Cliente cliente = new Cliente("Teste CT20", 6);
+        Pedido pedido = new Pedido(cliente, Arrays.asList("Livro G"), 100.00, "MG", "Sudeste");
+
+        when(pagamentoMock.processarPagamento(anyDouble())).thenReturn(false);
+
+        pedidoUseCase.processarPedido(pedido);
+
+        assertEquals("Cancelado", pedido.status);
+        verify(estoqueMock, never()).atualizarEstoque(any());
+    }
+
+    @Test
+    void testeCT21_AM_Basico_PagamentoRecusado() {
+        // CT21: Perfil Básico (0 anos), AM. Pagamento Recusado.
+        Cliente cliente = new Cliente("Teste CT21", 0);
+        Pedido pedido = new Pedido(cliente, Arrays.asList("Livro H"), 100.00, "AM", "Norte");
+
+        when(pagamentoMock.processarPagamento(anyDouble())).thenReturn(false);
+
+        pedidoUseCase.processarPedido(pedido);
+
+        assertEquals("Cancelado", pedido.status);
+        verify(estoqueMock, never()).atualizarEstoque(any());
+    }
+
+    @Test
+    void testeCT22_AM_Bronze_PagamentoRecusado() {
+        // CT22: Perfil Bronze (2 anos), AM. Pagamento Recusado.
+        Cliente cliente = new Cliente("Teste CT22", 2);
+        Pedido pedido = new Pedido(cliente, Arrays.asList("Livro I"), 100.00, "AM", "Norte");
+
+        when(pagamentoMock.processarPagamento(anyDouble())).thenReturn(false);
+
+        pedidoUseCase.processarPedido(pedido);
+
+        assertEquals("Cancelado", pedido.status);
+        verify(estoqueMock, never()).atualizarEstoque(any());
+    }
+
+    @Test
+    void testeCT23_AM_Prata_PagamentoRecusado() {
+        // CT23: Perfil Prata (4 anos), AM. Pagamento Recusado.
+        Cliente cliente = new Cliente("Teste CT23", 4);
+        Pedido pedido = new Pedido(cliente, Arrays.asList("Livro J"), 100.00, "AM", "Norte");
+
+        when(pagamentoMock.processarPagamento(anyDouble())).thenReturn(false);
+
+        pedidoUseCase.processarPedido(pedido);
+
+        assertEquals("Cancelado", pedido.status);
+        verify(estoqueMock, never()).atualizarEstoque(any());
+    }
+
+    @Test
+    void testeCT24_AM_Ouro_PagamentoRecusado() {
+        // CT24: Perfil Ouro (6 anos), AM. Pagamento Recusado.
+        Cliente cliente = new Cliente("Teste CT24", 6);
+        Pedido pedido = new Pedido(cliente, Arrays.asList("Livro K"), 100.00, "AM", "Norte");
+
+        when(pagamentoMock.processarPagamento(anyDouble())).thenReturn(false);
+
+        pedidoUseCase.processarPedido(pedido);
+
+        assertEquals("Cancelado", pedido.status);
+        verify(estoqueMock, never()).atualizarEstoque(any());
+    }
+
+
     // --- GRUPO 5: Carrinho Vazio - CT025 ---
 
     @Test
