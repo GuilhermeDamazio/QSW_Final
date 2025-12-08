@@ -68,7 +68,83 @@ class PedidoUseCaseTest {
         assertEquals("Confirmado", pedido.status);
     }
 
+    @Test
+    void testeCT03_SP_Prata() {
+        // CT03: Cliente com 4 anos de vínculo (Perfil Prata: 3 a 5 anos)
+        // Local: SP (Frete Grátis)
+        // Regra Esperada: 5% de desconto + Frete 0
+        
+        Cliente cliente = new Cliente("Carlos", 4); 
+        Pedido pedido = new Pedido(cliente, Arrays.asList("Livro B"), 100.00, "SP", "Sudeste");
+
+        // STUB: Pagamento Aprovado
+        when(pagamentoMock.processarPagamento(anyDouble())).thenReturn(true);
+
+        // Ação
+        pedidoUseCase.processarPedido(pedido);
+
+        // Verificações
+        assertEquals("Confirmado", pedido.status);
+        assertEquals(5.00, pedido.valorDesconto, 0.001, "Perfil Prata deve ter 5% de desconto");
+        assertEquals(0.00, pedido.valorFrete, 0.001, "Frete para SP deve ser isento");
+        
+        // Cálculo: 100.00 (Item) - 5.00 (Desconto) + 0.00 (Frete) = 95.00
+        assertEquals(95.00, pedido.valorTotal, 0.001, "Valor total incorreto para perfil Prata/SP");
+        
+        verify(estoqueMock).atualizarEstoque(pedido.itens);
+    }
+
+    @Test
+    void testeCT04_SP_Ouro() {
+        // CT04: Cliente com 6 anos de vínculo (Perfil Ouro: > 5 anos)
+        // Local: SP (Frete Grátis)
+        // Regra Esperada: 10% de desconto + Frete 0
+
+        Cliente cliente = new Cliente("Daniela", 6);
+        Pedido pedido = new Pedido(cliente, Arrays.asList("Livro C"), 100.00, "SP", "Sudeste");
+
+        // STUB: Pagamento Aprovado
+        when(pagamentoMock.processarPagamento(anyDouble())).thenReturn(true);
+
+        // Ação
+        pedidoUseCase.processarPedido(pedido);
+
+        // Verificações
+        assertEquals("Confirmado", pedido.status);
+        assertEquals(10.00, pedido.valorDesconto, 0.001, "Perfil Ouro deve ter 10% de desconto");
+        assertEquals(0.00, pedido.valorFrete, 0.001, "Frete para SP deve ser isento");
+
+        // Cálculo: 100.00 (Item) - 10.00 (Desconto) + 0.00 (Frete) = 90.00
+        assertEquals(90.00, pedido.valorTotal, 0.001, "Valor total incorreto para perfil Ouro/SP");
+        
+        verify(estoqueMock).atualizarEstoque(pedido.itens);
+    }
+
     // --- GRUPO 2: MG (Sudeste 5%) - CT05 a CT08 ---
+
+    @Test
+    void testeCT05_MG_Basico() {
+        // CT05: Cliente < 1 ano (0), MG. 
+        // Esperado: Desc 0% (Básico), Frete 5% (Sudeste)
+        Cliente cliente = new Cliente("Teste Basic", 0);
+        Pedido pedido = new Pedido(cliente, Arrays.asList("Livro A"), 100.00, "MG", "Sudeste");
+
+        // STUB: Pagamento Aprovado
+        when(pagamentoMock.processarPagamento(anyDouble())).thenReturn(true);
+
+        // Ação
+        pedidoUseCase.processarPedido(pedido);
+
+        // Verificações
+        assertEquals(5.00, pedido.valorFrete, "MG deve ter 5% frete");
+        assertEquals(0.00, pedido.valorDesconto, "Básico 0% desconto");
+        
+        // Cálculo: 100.00 (Item) - 0.00 (Desc) + 5.00 (Frete) = 105.00
+        assertEquals(105.00, pedido.valorTotal, "Total incorreto para Básico/MG");
+        assertEquals("Confirmado", pedido.status);
+        
+        verify(estoqueMock).atualizarEstoque(pedido.itens);
+    }
 
     @Test
     void testeCT06_MG_Bronze() {
@@ -86,7 +162,126 @@ class PedidoUseCaseTest {
         assertEquals("Confirmado", pedido.status);
     }
 
+    @Test
+    void testeCT07_MG_Prata() {
+        // CT07: Cliente entre 3 e 5 anos (4), MG. 
+        // Esperado: Desc 5% (Prata), Frete 5% (Sudeste)
+        Cliente cliente = new Cliente("Teste Prata", 4);
+        Pedido pedido = new Pedido(cliente, Arrays.asList("Livro C"), 100.00, "MG", "Sudeste");
+
+        // STUB: Pagamento Aprovado
+        when(pagamentoMock.processarPagamento(anyDouble())).thenReturn(true);
+
+        // Ação
+        pedidoUseCase.processarPedido(pedido);
+
+        // Verificações
+        assertEquals(5.00, pedido.valorFrete, "MG deve ter 5% frete");
+        assertEquals(5.00, pedido.valorDesconto, "Prata deve ter 5% desconto");
+        
+        // Cálculo: 100.00 (Item) - 5.00 (Desc) + 5.00 (Frete) = 100.00
+        assertEquals(100.00, pedido.valorTotal, "Total incorreto para Prata/MG");
+        assertEquals("Confirmado", pedido.status);
+        
+        verify(estoqueMock).atualizarEstoque(pedido.itens);
+    }
+
+    @Test
+    void testeCT08_MG_Ouro() {
+        // CT08: Cliente > 5 anos (6), MG. 
+        // Esperado: Desc 10% (Ouro), Frete 5% (Sudeste)
+        Cliente cliente = new Cliente("Teste Ouro", 6);
+        Pedido pedido = new Pedido(cliente, Arrays.asList("Livro D"), 100.00, "MG", "Sudeste");
+
+        // STUB: Pagamento Aprovado
+        when(pagamentoMock.processarPagamento(anyDouble())).thenReturn(true);
+
+        // Ação
+        pedidoUseCase.processarPedido(pedido);
+
+        // Verificações
+        assertEquals(5.00, pedido.valorFrete, "MG deve ter 5% frete");
+        assertEquals(10.00, pedido.valorDesconto, "Ouro deve ter 10% desconto");
+        
+        // Cálculo: 100.00 (Item) - 10.00 (Desc) + 5.00 (Frete) = 95.00
+        assertEquals(95.00, pedido.valorTotal, "Total incorreto para Ouro/MG");
+        assertEquals("Confirmado", pedido.status);
+        
+        verify(estoqueMock).atualizarEstoque(pedido.itens);
+    }
+
     // --- GRUPO 3: AM (Outros 8%) - CT09 a CT012 ---
+    @Test
+    void testeCT09_AM_Basico() {
+        // CT09: Cliente < 1 ano (0), AM (Norte/Outras Regiões).
+        // Esperado: Desc 0% (Básico), Frete 8% (Outras Regiões)
+        Cliente cliente = new Cliente("Teste Basic AM", 0);
+        Pedido pedido = new Pedido(cliente, Arrays.asList("Livro A"), 100.00, "AM", "Norte");
+
+        // STUB: Pagamento Aprovado
+        when(pagamentoMock.processarPagamento(anyDouble())).thenReturn(true);
+
+        // Ação
+        pedidoUseCase.processarPedido(pedido);
+
+        // Verificações
+        assertEquals(8.00, pedido.valorFrete, "AM deve ter 8% frete");
+        assertEquals(0.00, pedido.valorDesconto, "Básico 0% desconto");
+
+        // Cálculo: 100.00 (Item) - 0.00 (Desc) + 8.00 (Frete) = 108.00
+        assertEquals(108.00, pedido.valorTotal, "Total incorreto para Básico/AM");
+        assertEquals("Confirmado", pedido.status);
+        
+        verify(estoqueMock).atualizarEstoque(pedido.itens);
+    }
+
+    @Test
+    void testeCT10_AM_Bronze() {
+        // CT10: Cliente entre 1 e 3 anos (2), AM.
+        // Esperado: Desc 3% (Bronze), Frete 8% (Outras Regiões)
+        Cliente cliente = new Cliente("Teste Bronze AM", 2);
+        Pedido pedido = new Pedido(cliente, Arrays.asList("Livro B"), 100.00, "AM", "Norte");
+
+        // STUB: Pagamento Aprovado
+        when(pagamentoMock.processarPagamento(anyDouble())).thenReturn(true);
+
+        // Ação
+        pedidoUseCase.processarPedido(pedido);
+
+        // Verificações
+        assertEquals(8.00, pedido.valorFrete, "AM deve ter 8% frete");
+        assertEquals(3.00, pedido.valorDesconto, "Bronze deve ter 3% desconto");
+
+        // Cálculo: 100.00 (Item) - 3.00 (Desc) + 8.00 (Frete) = 105.00
+        assertEquals(105.00, pedido.valorTotal, "Total incorreto para Bronze/AM");
+        assertEquals("Confirmado", pedido.status);
+
+        verify(estoqueMock).atualizarEstoque(pedido.itens);
+    }
+
+    @Test
+    void testeCT11_AM_Prata() {
+        // CT11: Cliente entre 3 e 5 anos (4), AM.
+        // Esperado: Desc 5% (Prata), Frete 8% (Outras Regiões)
+        Cliente cliente = new Cliente("Teste Prata AM", 4);
+        Pedido pedido = new Pedido(cliente, Arrays.asList("Livro C"), 100.00, "AM", "Norte");
+
+        // STUB: Pagamento Aprovado
+        when(pagamentoMock.processarPagamento(anyDouble())).thenReturn(true);
+
+        // Ação
+        pedidoUseCase.processarPedido(pedido);
+
+        // Verificações
+        assertEquals(8.00, pedido.valorFrete, "AM deve ter 8% frete");
+        assertEquals(5.00, pedido.valorDesconto, "Prata deve ter 5% desconto");
+
+        // Cálculo: 100.00 (Item) - 5.00 (Desc) + 8.00 (Frete) = 103.00
+        assertEquals(103.00, pedido.valorTotal, "Total incorreto para Prata/AM");
+        assertEquals("Confirmado", pedido.status);
+
+        verify(estoqueMock).atualizarEstoque(pedido.itens);
+    }
     
     @Test
     void testeCT12_AM_Ouro() {
